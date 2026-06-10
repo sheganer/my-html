@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>舌甘儿医生 · 解忧草木店 | 心理哲学生活化小铺</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{
+            background: linear-gradient(145deg, #eef5e7 0%, #e0ebd3 100%);
+            font-family:'Segoe UI', 'Quicksand', system-ui, -apple-system, 'Roboto', sans-serif;
+            color:#2d4a22;
+            min-height:100vh;
+            position:relative;
+        }
+        /* 植物装饰背景（SVG重复元素） */
+        body::before{
+            content:"";
+            position:fixed;
+            top:0; left:0; width:100%; height:100%;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath fill='%23cfe2c0' fill-opacity='0.2' d='M70,80 Q80,60 95,65 Q110,70 105,85 Q100,100 85,95 Q70,90 70,80Z'/%3E%3Cpath fill='%23bdd9a8' fill-opacity='0.2' d='M130,130 Q140,115 155,118 Q170,122 168,135 Q165,148 150,145 Q135,142 130,130Z'/%3E%3C/svg%3E");
+            background-repeat:repeat;
+            background-size: 45px 45px;
+            pointer-events: none;
+            z-index:0;
+        }
+        .app-wrapper{
+            position:relative;
+            z-index:2;
+            display:flex;
+            flex-direction:column;
+            height:100vh;
+            overflow:hidden;
+        }
+        .nav-header{
+            background: rgba(245, 251, 238, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 3px solid #cfe2c0;
+            padding: 0.7rem 1.5rem;
+            flex-shrink:0;
+            box-shadow: 0 6px 14px rgba(90, 110, 60, 0.08);
+        }
+        .logo-area{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            flex-wrap:wrap;
+            gap:0.8rem;
+            max-width:1280px;
+            margin:0 auto;
+        }
+        .logo{
+            font-size:1.7rem;
+            font-weight:700;
+            color:#487a3b;
+            background: #fff7e8;
+            padding:0.2rem 1rem;
+            border-radius: 60px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            display: inline-flex;
+            align-items:center;
+            gap:6px;
+        }
+        .logo span{font-size:0.75rem; background:#e3f0d8; padding:0 10px; border-radius:40px; color:#3a5e3a;}
+        .nav-tabs{
+            display:flex;
+            flex-wrap:wrap;
+            gap:0.8rem;
+        }
+        .nav-btn{
+            background: #f9fbf2;
+            border:none;
+            font-size:0.9rem;
+            font-weight:600;
+            color:#5b8c50;
+            cursor:pointer;
+            padding:6px 18px;
+            border-radius: 40px;
+            transition:0.2s;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+            font-family: inherit;
+        }
+        .nav-btn.active{
+            background:#9bc18a;
+            color:white;
+            box-shadow: 0 4px 10px rgba(100,130,70,0.2);
+        }
+        .nav-btn:hover:not(.active){background:#ddebd0; transform:translateY(-2px);}
+        
+        .main-panel{
+            flex:1;
+            overflow-y:auto;
+            padding:1.5rem 1.8rem;
+            background: radial-gradient(circle at 10% 30%, rgba(185,210,150,0.1) 0%, transparent 40%);
+        }
+        .page{display:none; animation:fade 0.25s ease;}
+        .page.active-page{display:block;}
+        @keyframes fade{from{opacity:0; transform:translateY(6px);}to{opacity:1; transform:translateY(0);}}
+        .container{max-width:1280px; margin:0 auto;}
+        .section-title{
+            font-size:1.8rem;
+            font-weight:700;
+            color:#4c7a3a;
+            border-left:6px solid #f9c45a;
+            padding-left:16px;
+            margin:0.2rem 0 1.2rem 0;
+            background: linear-gradient(90deg, #fef5e6, transparent);
+            border-radius: 0 30px 30px 0;
+            display: inline-block;
+        }
+        .grid-3cols{
+            display:grid;
+            grid-template-columns:repeat(auto-fill, minmax(320px,1fr));
+            gap:1.4rem;
+            margin:1rem 0;
+        }
+        .card-hover{
+            background: rgba(255, 253, 245, 0.88);
+            backdrop-filter: blur(3px);
+            border-radius: 2rem;
+            padding:1rem 1.2rem;
+            border: 1px solid #e6f0dc;
+            transition: all 0.25s;
+            cursor:pointer;
+            box-shadow: 0 8px 18px rgba(80,90,45,0.06);
+        }
+        .card-hover:hover{
+            transform: translateY(-6px);
+            background: #ffffff;
+            border-color: #c2dcae;
+            box-shadow: 0 20px 24px -12px rgba(90,120,50,0.2);
+        }
+        .card-title-sm{
+            font-weight:700;
+            color:#55883e;
+            border-left: 4px solid #f9c45a;
+            padding-left: 12px;
+            margin-bottom: 12px;
+            font-size:1rem;
+        }
+        .insight-card{
+            background: #fffcf0;
+            border-radius: 1.8rem;
+            padding: 1rem 1.4rem;
+            margin:1rem 0;
+            border-left: 8px solid #f9bc5c;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+        .home-card{
+            background: rgba(255, 250, 235, 0.9);
+            border-radius: 2rem;
+            padding: 1rem;
+            text-align:center;
+            border:1px solid #e2efcf;
+            transition: 0.2s;
+        }
+        .home-card:hover{background:#fffae9; transform:scale(0.99);}
+        .modal{
+            display:none;
+            position:fixed;
+            top:0;left:0;
+            width:100%;height:100%;
+            background:rgba(50,65,35,0.6);
+            backdrop-filter:blur(8px);
+            z-index:1000;
+            justify-content:center;
+            align-items:center;
+        }
+        .modal-content{
+            background:#fffef7;
+            max-width:550px;
+            width:90%;
+            border-radius:2rem;
+            padding:1.6rem;
+            max-height:70vh;
+            overflow-y:auto;
+            border: 2px solid #cfdfbb;
+            box-shadow: 0 20px 30px -10px rgba(0,0,0,0.2);
+        }
+        .close-modal{float:right; font-size:1.5rem; cursor:pointer; color:#b5cf9a;}
+        .qa-item{
+            background: #ffffffdb;
+            border-radius: 1.3rem;
+            margin-bottom:1rem;
+            border:1px solid #e2efcf;
+            overflow:hidden;
+        }
+        .qa-question{
+            background: #fcf9ef;
+            padding:0.8rem 1.2rem;
+            font-weight:700;
+            cursor:pointer;
+            display:flex;
+            justify-content:space-between;
+            color:#3a6830;
+        }
+        .qa-answer{
+            padding:0 1.2rem;
+            max-height:0;
+            overflow:hidden;
+            transition:max-height 0.3s;
+            background:#fffffc;
+            line-height:1.5;
+        }
+        .qa-answer.show{padding:0.8rem 1.2rem 1rem; max-height:350px;}
+        .chat-container{
+            background: #fbfae8;
+            border-radius: 2rem;
+            padding: 1rem;
+            border: 2px solid #d9e8ca;
+        }
+        .chat-box{
+            height: 260px;
+            overflow-y: auto;
+            background: #fffdf7;
+            border-radius: 1.4rem;
+            padding: 0.8rem;
+            margin-bottom: 0.8rem;
+        }
+        .user-msg{
+            background: #e7f3dc;
+            padding: 8px 16px;
+            border-radius: 26px 26px 8px 26px;
+            align-self: flex-end;
+            max-width:85%;
+            margin:8px 0;
+            color:#2f5520;
+        }
+        .ai-msg{
+            background: #fff7e8;
+            padding: 8px 16px;
+            border-radius: 26px 26px 26px 8px;
+            border:1px solid #e5eace;
+            margin:8px 0;
+            white-space:pre-line;
+            color:#3a5730;
+        }
+        .input-group{display:flex; gap:10px; margin:12px 0;}
+        .smart-input{
+            flex:2;
+            padding: 10px 18px;
+            border-radius: 60px;
+            border: 1px solid #d0e2bc;
+            background: white;
+            font-family: inherit;
+        }
+        .smart-btn{
+            background: #f9d69c;
+            border: none;
+            border-radius: 60px;
+            padding: 0 24px;
+            font-weight: 600;
+            cursor: pointer;
+            color:#4c5e3a;
+            transition:0.2s;
+        }
+        .smart-btn:hover{background:#f7c46e; transform:scale(0.96);}
+        .example-item{
+            background: #e1efcf;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-size:0.8rem;
+            cursor:pointer;
+            display:inline-block;
+            margin:4px;
+            transition:0.1s;
+        }
+        .example-item:hover{background:#cbe2b5;}
+        footer{
+            text-align:center;
+            margin-top:2rem;
+            font-size:0.7rem;
+            color:#94af7a;
+            border-top: 2px dotted #caddb5;
+            padding-top:1rem;
+        }
+        @media (max-width:700px){ .main-panel{padding:1rem;} .grid-3cols{grid-template-columns:1fr;} }
+        .plant-icon{font-size:1.2rem; margin-right:6px; vertical-align:middle;}
+        .wave-line{
+            height:4px;
+            background: repeating-linear-gradient(90deg, #bdd9a8, #bdd9a8 12px, #f3eac3 12px, #f3eac3 24px);
+            margin:12px 0;
+            border-radius: 4px;
+        }
+        .cute-flower{
+            background: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Ccircle cx="20" cy="20" r="6" fill="%23f9c45a"/%3E%3Ccircle cx="12" cy="12" r="5" fill="%23bdd9a8"/%3E%3Ccircle cx="28" cy="28" r="5" fill="%23bdd9a8"/%3E%3C/svg%3E') no-repeat;
+            background-size: 24px;
+            width:28px;
+            height:28px;
+            display:inline-block;
+            vertical-align:middle;
+        }
+    </style>
+</head>
+<body>
+<div class="app-wrapper">
+    <div class="nav-header"><div class="logo-area"><div class="logo">🍬 舌甘儿医生 <span>🌼 解忧草木店</span></div><div class="nav-tabs"><button class="nav-btn active" data-page="home">🍃 发呆亭</button><button class="nav-btn" data-page="methods">🎪 练习游乐园</button><button class="nav-btn" data-page="philosophy">📜 哲思小卖部</button><button class="nav-btn" data-page="insight">💬 烦恼杂货铺</button><button class="nav-btn" data-page="chat">🤖 树洞聊天室</button></div></div></div>
+    <div class="main-panel">
+        <div id="homePage" class="page active-page"><div class="container"><div class="insight-card" id="dailyMottoCard" style="text-align:center;font-size:1.3rem;background:#fff9ed;">🌱 今天不急着变好，先变有趣</div><div class="wave-line"></div><div class="grid-3cols"><div class="home-card"><div class="card-title-sm">🍬 今日微甜处方</div><div id="sweetText" class="preview-text"></div></div><div class="home-card"><div class="card-title-sm">📖 哲思一刻</div><div id="philoText" class="preview-text"></div></div><div class="home-card"><div class="card-title-sm">🌱 自然疗愈</div><div id="natureText" class="preview-text"></div></div></div><button id="refreshHomeBtn" style="background:#f9d69c;border:none;border-radius:40px;padding:6px 28px;cursor:pointer;font-weight:600;">⟳ 换一批</button></div></div>
+        <div id="methodsPage" class="page"><div class="container"><h2 class="section-title"><span class="plant-icon">🎪</span> 练习游乐园 · 50个小众心理妙招</h2><div class="insight-card"><strong>🤍 说个烦恼，帮你抓一个</strong><div class="input-group"><input type="text" id="problemInput" class="smart-input" placeholder="比如：焦虑、内耗、失眠"><button id="recommendBtn" class="smart-btn">抓一个</button></div><div id="recResult" style="font-size:0.85rem;"></div></div><div id="practiceList" class="grid-3cols"></div></div></div>
+        <div id="philosophyPage" class="page"><div class="container"><h2 class="section-title"><span class="plant-icon">📜</span> 哲思小卖部 · 50条生活化哲思</h2><div id="philosophyList" class="grid-3cols"></div></div></div>
+        <div id="insightPage" class="page"><div class="container"><h2 class="section-title"><span class="plant-icon">💬</span> 烦恼杂货铺 · 50个人类常见困惑</h2><div id="qaList"></div></div></div>
+        <div id="chatPage" class="page"><div class="container"><h2 class="section-title"><span class="plant-icon">🤖</span> 树洞聊天室 · 精准心理解忧</h2><div class="chat-container"><div class="chat-box" id="chatBox"><div class="ai-msg">🌼 嗨，我是舌甘儿。告诉我你的烦恼（比如失眠、自卑、焦虑、拖延、孤独），我会从心理学+哲学帮你分析本质，并给你一个温暖的小建议～</div></div><div class="input-group"><input type="text" id="chatInput" class="smart-input" placeholder="说说什么困扰你..."><button id="sendChat" class="smart-btn">发送</button></div><div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;"><span class="example-item" data-msg="失眠好烦">🌙 失眠</span><span class="example-item" data-msg="觉得自己很差">🍂 自卑</span><span class="example-item" data-msg="害怕被讨厌">💔 社交怕怕</span><span class="example-item" data-msg="拖延晚期">⏰ 拖延</span><span class="example-item" data-msg="空虚没意义">🍃 空虚</span></div></div></div></div>
+        <footer>🍬 发呆亭30条随机 · 树洞AI整合100种心理问题 · 绿色清新设计</footer>
+    </div>
+</div>
+<div id="modal" class="modal"><div class="modal-content"><span class="close-modal">&times;</span><div id="modalBody"></div></div></div>
+<script>
+// ======================= 发呆亭数据 =======================
+const motto30 = ["🌱 今天允许自己当一颗土豆","🍃 慢慢来，谁不是一边迷路一边找路","🕊️ 你可以又丧又可爱","✨ 今天不急着变好，先变有趣","🌸 你不需要完美，只需要完整","🌻 做一株向日葵，低头也是因为饱满","🍂 有些事像落叶，扫了还会落，扫三次当运动","🪶 翅膀不是用来飞的，是用来扇走烦恼的","🍬 你本身就是一颗糖，只是忘了甜","🌙 晚上可以当月亮，不发光就借光","🧸 当不了超人，就当超可爱的熊","🍵 像泡茶一样，给自己时间舒展","🕯️ 有时候当根蜡烛，晃一晃也没关系","🎈 气鼓鼓时就当自己是气球，松手就飞","🐢 乌龟爬得慢，但活得久","📦 今天当自己的快递，慢慢拆惊喜","🧩 人生拼图少一块也挺好看","🎨 允许今天画面留白","🍜 情绪像面条，软了也能吃","🌊 浪再大，海底总是安静的","⛰️ 山不解释自己的高度","🌿 野草从不焦虑自己长不高","🍂 落叶的使命是躺平","🧣 围巾不用完美，暖和就行","🪴 哪怕假装是一棵植物，光合作用也管用","🎁 你本身就是今天的小礼物","🪐 做一颗不发光的小行星，也有人绕着你转","🍪 碎掉的饼干泡牛奶更香","🕰️ 时针走得慢，但它从不后退","✨ 你已经很棒了，今天也活到了现在"];
+const sweet30 = ["🍬 微甜处方1:把烦恼写气球上松手","🍬 微甜处方2:用舌尖顶住上颚画星星","🍬 微甜处方3:对镜子里的自己眨三下左眼","🍬 微甜处方4:把手机壳拆下来擦一遍","🍬 微甜处方5:给闹钟改名为催饭铃","🍬 微甜处方6:用左手梳头发10下","🍬 微甜处方7:把袜子穿成不同颜色走两步","🍬 微甜处方8:给窗台多肉起个名字叫它","🍬 微甜处方9:用吸管喝一口凉白开听咕噜声","🍬 微甜处方10:把焦虑写在纸上折成六边形","🍬 微甜处方11:用手蘸水在桌面画一只蜗牛","🍬 微甜处方12:把钥匙串摇一摇当风铃","🍬 微甜处方13:用橡皮擦擦掉一个错字并说消","🍬 微甜处方14:把冰箱贴摆成笑脸再拍扁","🍬 微甜处方15:用棉签掏一下耳朵感受酥麻","🍬 微甜处方16:把购物小票卷成小卷","🍬 微甜处方17:给台灯按一下再开说亮","🍬 微甜处方18:用指甲掐一下橡皮泥留印","🍬 微甜处方19:把饼干掰成两半先闻一下","🍬 微甜处方20:用嘴唇含住一片薄荷叶","🍬 微甜处方21:把旧日历撕下来折成扇子","🍬 微甜处方22:用牙签戳一下橙子皮闻香","🍬 微甜处方23:把遥控器电池抠出来转一圈","🍬 微甜处方24:用马克笔在纸巾上点三个点","🍬 微甜处方25:把耳机线绕成星星形状","🍬 微甜处方26:用毛巾叠一只兔子放枕边","🍬 微甜处方27:把豆子从碗里捏到另一个碗","🍬 微甜处方28:用吸铁石吸几个回形针","🍬 微甜处方29:把便签纸贴手背写慢慢来","🍬 微甜处方30:用一次性杯子接水浇绿萝"];
+const philo30 = ["📖 哲思一刻1:你无法平息海浪但可以学冲浪。——卡巴金","📖 哲思一刻2:困扰你的不是事物而是你对它的判断。——爱比克泰德","📖 哲思一刻3:向外看的人在做梦向内看的人已醒来。——荣格","📖 哲思一刻4:存在先于本质。——萨特","📖 哲思一刻5:成为你自己。——尼采","📖 哲思一刻6:安时而处顺。——庄子","📖 哲思一刻7:平常心是道。——禅宗","📖 哲思一刻8:知足者富。——老子","📖 哲思一刻9:我思故我在。——笛卡尔","📖 哲思一刻10:人是自由的，人注定自由。——萨特","📖 哲思一刻11:焦虑是自由的眩晕。——克尔凯郭尔","📖 哲思一刻12:生命是一团欲望。——叔本华","📖 哲思一刻13:上帝已死。——尼采","📖 哲思一刻14:他人即地狱。——萨特","📖 哲思一刻15:向死而生。——海德格尔","📖 哲思一刻16:西绪福斯是幸福的。——加缪","📖 哲思一刻17:认识你自己。——苏格拉底","📖 哲思一刻18:优秀是一种习惯。——亚里士多德","📖 哲思一刻19:未经审视的人生不值得过。——苏格拉底","📖 哲思一刻20:幸福是灵魂的合德性活动。——亚里士多德","📖 哲思一刻21:人是万物的尺度。——普罗泰戈拉","📖 哲思一刻22:快乐不是占有更多而是享受更少。——德谟克利特","📖 哲思一刻23:我们受苦多在想象中。——塞涅卡","📖 哲思一刻24:无用之用方为大用。——庄子","📖 哲思一刻25:你没有觉察到的事会变成命运。——荣格","📖 哲思一刻26:成为真实的自己。——罗杰斯","📖 哲思一刻27:在荒谬中热爱生活。——加缪","📖 哲思一刻28:上善若水。——老子","📖 哲思一刻29:意义疗法。——弗兰克尔","📖 哲思一刻30:知行合一。——王阳明"];
+const nature30 = ["🌱 自然疗愈1:摸一片晒过太阳的石头","🌱 自然疗愈2:闻一下刚从冰箱拿出的黄瓜","🌱 自然疗愈3:用指腹按松软的泥土","🌱 自然疗愈4:盯着鱼缸里金鱼吐泡泡20秒","🌱 自然疗愈5:收集三片不同形状落叶夹书里","🌱 自然疗愈6:把落花放在掌心吹一口气","🌱 自然疗愈7:用羽毛轻扫自己的胳膊","🌱 自然疗愈8:看水滴从叶片滑落","🌱 自然疗愈9:把贝壳贴在耳边听风声","🌱 自然疗愈10:赤脚踩不同材质:地砖、木板、毛毯","🌱 自然疗愈11:用草茎编一个迷你戒指","🌱 自然疗愈12:把豆子泡水看它发芽一天","🌱 自然疗愈13:数一下树皮上的裂纹","🌱 自然疗愈14:朝手心哈气感受温度","🌱 自然疗愈15:用芦苇杆吹一个小球","🌱 自然疗愈16:看蚂蚁搬家直到它们进洞","🌱 自然疗愈17:把橘子皮晒干当香包","🌱 自然疗愈18:用狗尾巴草挠自己手背","🌱 自然疗愈19:听雨水打在不同叶子上的声音","🌱 自然疗愈20:把松果泡水看它闭合","🌱 自然疗愈21:看云从左边飘到右边","🌱 自然疗愈22:用手捧一捧溪水感受流动","🌱 自然疗愈23:用蒲公英的绒毛轻扫脸颊","🌱 自然疗愈24:在纸上拓印一片树叶的纹路","🌱 自然疗愈25:数一数一块草坪上有几种绿色","🌱 自然疗愈26:把一粒种子放在湿纸巾上看它膨胀","🌱 自然疗愈27:用草叶吹口哨","🌱 自然疗愈28:对着手掌心哈气然后闻味道","🌱 自然疗愈29:用吸管吹水面看涟漪","🌱 自然疗愈30:把一颗豆子放在窗台看它发芽"];
+function randomFrom(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function refreshHome(){document.getElementById('dailyMottoCard').innerHTML=randomFrom(motto30);document.getElementById('sweetText').innerText=randomFrom(sweet30);document.getElementById('philoText').innerText=randomFrom(philo30);document.getElementById('natureText').innerText=randomFrom(nature30);}
+refreshHome();document.getElementById('refreshHomeBtn').onclick=refreshHome;
+// ======================= 练习游乐园50条 =======================
+const practiceList50=[
+{cat:"感官锚定",name:"用舌尖顶住上颚画五角星",detail:"原理：本体感觉干扰焦虑回路。",act:"闭眼舌尖画星形20秒。"},{cat:"感官锚定",name:"用不同材质的布轻擦手背",detail:"原理：触觉辨别任务激活体感皮层。",act:"棉布丝绸依次擦手背各10秒。"},{cat:"感官锚定",name:"含冰糖听碎裂的声音",detail:"原理：听觉咀嚼骨传导降低皮质醇。",act:"冰糖放臼齿慢慢咬碎。"},{cat:"感官锚定",name:"把耳朵贴在冰箱侧面",detail:"原理：低频振动诱导θ脑波放松。",act:"贴冰箱侧壁听嗡嗡声1分钟。"},{cat:"意象空想",name:"把烦恼捏成橡皮泥压扁",detail:"原理：具象化外化减少情绪融合。",act:"闭眼把烦恼捏扁再揉圆。"},{cat:"意象空想",name:"给坏情绪穿上恐龙服",detail:"原理：滑稽化削弱威胁感知。",act:"想象生气是一只穿恐龙服的柯基。"},{cat:"意象空想",name:"幻想自己是融化的冰淇淋",detail:"原理：渐进放松意象释放肌肉紧张。",act:"从脚趾开始想象慢慢化成一滩。"},{cat:"认知转念",name:"给烦恼加后缀「暂时」",detail:"原理：语言重构松动绝对化信念。",act:"每句烦恼后面加『暂时』。"},{cat:"认知转念",name:"问自己这能换一碗拉面吗",detail:"原理：价值权衡降低灾难化。",act:"纠结时就问这值一碗面钱吗。"},{cat:"认知转念",name:"把『我必须』换『我选择』",detail:"原理：自主感重塑降低反刍。",act:"今天每句必须改成选择句式。"},{cat:"微型肢体",name:"用脚趾在拖鞋里弹钢琴",detail:"原理：远端精细动作打断思维循环。",act:"坐着脚趾轮流按压鞋底。"},{cat:"微型肢体",name:"耸肩膀猛然坠落",detail:"原理：快速松弛训练打破紧张反馈。",act:"耸肩3秒后像石头一样放松。"},{cat:"微型肢体",name:"用下巴去够衣领",detail:"原理：颈部本体觉刺激副交感神经。",act:"低头用下巴碰领口保持5秒。"},{cat:"变式呼吸",name:"吹纸巾不落地",detail:"原理：延长呼气刺激迷走神经。",act:"吹纸巾持续30秒不让落地。"},{cat:"变式呼吸",name:"吸气像闻花香呼气吹蒲公英",detail:"原理：腹式呼吸结合生动意象。",act:"鼻吸嘴呼，想象吹走绒毛。"},{cat:"变式呼吸",name:"吸6停2呼6重复4次",detail:"原理：比例呼吸重置自主神经。",act:"手机计时器设6-2-6循环。"},{cat:"微行动解压",name:"用牙刷蘸牙膏刷手机壳缝隙",detail:"原理：精细清洁产生掌控感。",act:"拆手机壳刷听筒网和边缘。"},{cat:"微行动解压",name:"把乱掉的鞋带全部解开重系",detail:"原理：秩序重建动作缓解焦虑。",act:"两只鞋带全解开用新系法系。"},{cat:"微行动解压",name:"数房间里有几个圆形",detail:"原理：视觉搜索转移注意力。",act:"数到10个圆形就停止。"},{cat:"居家小改造",name:"给垃圾桶贴两只眼睛",detail:"原理：拟人化增加趣味打破刻板。",act:"用贴纸给垃圾桶贴上眼睛。"},{cat:"居家小改造",name:"把充电线绕成螺旋形",detail:"原理：视触觉新奇感刺激多巴胺。",act:"把数据线绕成电话线形状。"},{cat:"趣味仪式",name:"每天下午3点对窗外挥手",detail:"原理：时间锚定仪式提供控制感。",act:"手机设闹钟，到点挥手。"},{cat:"趣味仪式",name:"把烦恼写鸡蛋上煮熟吃掉",detail:"原理：象征性吞没技术隐喻消化。",act:"用食用色素写烦恼煮熟剥壳吃。"},{cat:"回忆疗愈",name:"回忆小时候最喜欢的零食包装",detail:"原理：自传体记忆提取积极情绪。",act:"闭眼回想包装颜色和图案。"},{cat:"回忆疗愈",name:"模仿童年动画片变身动作",detail:"原理：动作记忆具身认知唤起胜任感。",act:"站起来做经典变身姿势。"},{cat:"杂念整理",name:"给杂念编号001~999",detail:"原理：外化标记降低思维融合。",act:"脑中念头飘过就给它编号。"},{cat:"杂念整理",name:"把杂念画成迷宫涂黑出口",detail:"原理：视觉隐喻加工增强解决感。",act:"画迷宫把烦恼写中心涂黑出路。"},{cat:"感官锚定",name:"用毛刷轻扫手臂汗毛",detail:"原理：轻触觉激活C触觉纤维。",act:"软毛刷从手腕扫到肘部。"},{cat:"意象空想",name:"把压力具象成旧毛衣脱掉",detail:"原理：躯体隐喻释放动作模拟减压。",act:"双手模拟脱毛衣动作呼气。"},{cat:"认知转念",name:"假设是外星人第一次见此事",detail:"原理：视角转换打破认知固着。",act:"用外星人口吻描述这件事。"},{cat:"微型肢体",name:"用手指模仿雨滴从额头滑到下巴",detail:"原理：触觉路径引导注意力接地。",act:"食中指点按额头-鼻梁-下巴。"},{cat:"变式呼吸",name:"吸气鼓肚缩肚时耸肩",detail:"原理：胸腹联动呼吸增强膈肌运动。",act:"吸气鼓肚子呼气耸肩缩腹。"},{cat:"微行动解压",name:"用卷尺量一下自己胳膊长度",detail:"原理：好奇驱动测量转移焦虑。",act:"量完记住数字写下来。"},{cat:"居家小改造",name:"用马克笔画门把手表情",detail:"原理：环境微小干预增加愉悦感。",act:"画笑脸后三天擦掉。"},{cat:"趣味仪式",name:"每完成小事打个响指",detail:"原理：行为标记强化积极反馈。",act:"叠完衣服、关灯后打响指。"},{cat:"回忆疗愈",name:"想起一次被表扬的具体情景",detail:"原理：积极记忆提取增强自我效能。",act:"回忆当时谁说的什么表情。"},{cat:"杂念整理",name:"用手机录音说出来然后删除",detail:"原理：发声外化再删除象征清除。",act:"录下杂念听一遍后删除。"},{cat:"感官锚定",name:"用暖水袋暖脚底感受温差",detail:"原理：温度觉刺激激活岛叶。",act:"热水袋敷脚底对比空气温度。"},{cat:"意象空想",name:"大脑里有垃圾回收站",detail:"原理：隐喻清空技术减少心理熵增。",act:"想象拖拽烦心事到回收图标。"},{cat:"认知转念",name:"给问题打分减2分就庆祝",detail:"原理：渐进强化降低情绪强度。",act:"焦虑从7到5就对自己说耶。"},{cat:"微型肢体",name:"快速搓手发热捂眼睛",detail:"原理：热觉联合视觉剥夺促进放松。",act:"搓热双手掌心覆盖眼眶。"},{cat:"变式呼吸",name:"吸满气憋住弹脑门再呼",detail:"原理：惊吓反射打断焦虑惯性。",act:"憋气后弹一下脑门再呼气。"},{cat:"微行动解压",name:"给手机关机10分钟藏书里",detail:"原理：数字戒断降低多巴胺渴求。",act:"关机夹书里告诉自己它失踪了。"},{cat:"居家小改造",name:"把冰箱贴摆成哭脸再改笑脸",detail:"原理：情绪符号外在调节认知重评。",act:"先摆哭脸再一个个翻成笑脸。"},{cat:"趣味仪式",name:"往瓶中扔硬币许愿摇一摇",detail:"原理：仪式化动作提供可控感。",act:"扔硬币后摇瓶子听响声。"},{cat:"回忆疗愈",name:"想起一次和好友傻笑的理由",detail:"原理：社会性积极记忆抑制杏仁核。",act:"回忆笑到肚子疼的瞬间。"},{cat:"杂念整理",name:"用不同便签区分焦虑/渴望",detail:"原理：认知分类降低情绪混淆。",act:"黄色写焦虑绿色写渴望。"},{cat:"感官锚定",name:"闻全新的橡胶气味",detail:"原理：陌生嗅觉刺激唤醒警觉但无威胁。",act:"闻新橡皮或新鞋的气味。"},{cat:"意象空想",name:"给心中批评者配音卡通鸭子",detail:"原理：去权威化技术削弱内在批判。",act:"脑中批评声音换成唐老鸭嘎嘎。"}];
+function renderPractices(){const c=document.getElementById('practiceList');c.innerHTML=practiceList50.map((p,idx)=>`<div class="card-hover" data-pidx="${idx}"><div class="card-title-sm">🎪 ${p.cat}·${p.name.substring(0,28)}</div><div class="preview-text">点击看原理</div></div>`).join('');document.querySelectorAll('[data-pidx]').forEach(el=>el.onclick=()=>{let i=el.getAttribute('data-pidx');let item=practiceList50[i];document.getElementById('modalBody').innerHTML=`<strong>【${item.cat}】${item.name}</strong><br><br>🧠 原理：${item.detail}<br><br>🍬 动作：${item.act}`;modal.style.display='flex';});}
+function recommendByProblem(p){let pl=p.toLowerCase();if(pl.includes("焦虑"))return practiceList50[3];if(pl.includes("内耗"))return practiceList50[7];if(pl.includes("失眠"))return practiceList50[13];if(pl.includes("自卑"))return practiceList50[23];return practiceList50[0];}
+document.getElementById('recommendBtn').onclick=()=>{let txt=document.getElementById('problemInput').value;if(!txt){document.getElementById('recResult').innerHTML="💡 说个烦恼";return;}let rec=recommendByProblem(txt);document.getElementById('recResult').innerHTML=`<div style="background:#fef2db;padding:8px;border-radius:16px;">✨ 推荐【${rec.cat}·${rec.name}】<br>🔍 原理：${rec.detail}<br>👉 做法：${rec.act}</div>`;};
+// ======================= 哲思50条 =======================
+const philosophy50=[{quote:"普罗泰戈拉：人是万物的尺度",interpret:"你觉得烫就是烫，你觉得冷就是冷。",action:"拿三样小东西按此刻好感度排队。"},{quote:"德谟克利特：快乐不是占有更多，而是享受更少",interpret:"东西越少心里越敞亮。",action:"找一件很久没用但舍不得的东西感谢后放暂存区一周。"},{quote:"塞涅卡：我们受苦多在想象中",interpret:"你担心的坏事90%没发生。",action:"写下两个担心但没发生的事划掉写『目前不存在』。"},{quote:"庄子：无用之用方为大用",interpret:"你觉得自己没特长？空白给了你自由。",action:"今天特意做一件『没用』的事（看云十分钟）。"},{quote:"尼采：成为你自己",interpret:"别活成别人的复印件。",action:"做一件怕别人笑的小事（戴夸张发卡）。"},{quote:"荣格：你没有觉察到的事会变成命运",interpret:"你逃避的情绪下次会换脸来找你。",action:"今晚问『我今天回避了什么』写纸上撕碎。"},{quote:"罗杰斯：成为真实的自己",interpret:"面具戴久了会忘了脸长什么样。",action:"今天拒绝一个你不想去的饭局。"},{quote:"加缪：在荒谬中热爱生活",interpret:"工作重复？但你可以决定咖啡加几块糖。",action:"把擦桌子重复三遍，每遍换不同抹布折法。"},{quote:"老子：上善若水",interpret:"柔能克刚，慢慢来比较快。",action:"用杯子来回倒水三次，听水流声。"},{quote:"弗兰克尔：意义疗法",interpret:"找不到意义？那就给痛苦一个理由。",action:"给最近一件倒霉事找出三个积极可能。"},{quote:"亚里士多德：优秀是一种习惯",interpret:"不是突然变厉害，是每天叠好被子。",action:"今天把鞋放整齐对自己说『完成仪式』。"},{quote:"萨特：人是自由的，人注定自由",interpret:"不做选择也是选择。",action:"从衣柜挑两件衣服决定穿哪件扔洗衣机。"},{quote:"海德格尔：向死而生",interpret:"知道终点才会珍惜起点。",action:"假设今晚是最后一天给亲人发一句真心话。"},{quote:"王阳明：知行合一",interpret:"知道该喝水就立刻倒一杯喝掉。",action:"想到一个数字立刻写在纸上。"},{quote:"蒙田：坏情绪也有居住权",interpret:"不必赶走悲伤，给它一张椅子坐。",action:"用手捏一块姜感受辛辣后喝温水。"},{quote:"培根：知识就是力量",interpret:"但知道太多不做等于没力气。",action:"选一个生活小窍门今天立刻用一次。"},{quote:"洛克：白板说",interpret:"你现在的不自信是后天写上的可以擦掉。",action:"用橡皮擦掉纸上一个错字说『消』。"},{quote:"卢梭：人生而自由却无往不在枷锁中",interpret:"你觉得被催婚？可以笑着不接话。",action:"给父母发60秒语音只说今天吃了啥。"},{quote:"康德：人为自然立法",interpret:"你给事情赋予意义不是事情本身有意义。",action:"给一件无聊杂事起个酷名字（『拯救地板行动』）。"},{quote:"克尔凯郭尔：焦虑是自由的眩晕",interpret:"你焦虑是因为你有很多选择，好事。",action:"列出两个选择闭眼随便指一个执行。"},{quote:"弗洛姆：逃避自由",interpret:"听别人的安排很轻松但你会不快乐。",action:"今天自己决定午饭吃啥不参考任何人。"},{quote:"阿德勒：自卑与超越",interpret:"你觉得自己不够好？正是这个感觉让你进步。",action:"找出一个自卑点想一个它可以帮你进步的角度。"},{quote:"维特根斯坦：语言的界限即世界的界限",interpret:"你总说『我完了』你就真感觉完了。",action:"把『我完了』换成『我遇到挑战』说三遍。"},{quote:"波普尔：证伪主义",interpret:"你的缺点也可以被暂时推翻。",action:"写下『我不是____的人』填空然后划掉。"},{quote:"罗尔斯：正义即公平",interpret:"对自己公平一点，允许犯错。",action:"今天允许一件事只做60分。"},{quote:"西塞罗：感恩是美德之母",interpret:"心烦时想想还有健康的眼睛。",action:"感谢今天让你舒服的一件物品。"},{quote:"奥勒留：宇宙即流变",interpret:"一切都会过去，包括坏心情。",action:"对一件烦恼说『这会过去』。"},{quote:"帕斯卡：心有其理，理不可知",interpret:"直觉往往比逻辑快。",action:"今天相信一次第一直觉。"},{quote:"休谟：习惯是人生伟大指南",interpret:"你拖延是因为习惯逃避。",action:"打破一个旧习惯换只手刷牙。"},{quote:"黑格尔：凡是现实的都是合理的",interpret:"你讨厌的事情也有它发生的原因。",action:"试着理解一件讨厌之事的发生逻辑。"},{quote:"叔本华：生命是一团欲望",interpret:"欲望满足就无聊不满足就痛苦。",action:"今天满足一个小欲望（吃块蛋糕）。"},{quote:"柏格森：时间是绵延",interpret:"别把生命切成碎片要感受流动。",action:"用5分钟吃一颗葡萄。"},{quote:"罗素：爱的缺失是缺乏耐心的根源",interpret:"你容易发火？可能是缺觉或饿。",action:"发火前先问『我是不是饿了』。"},{quote:"马斯克：第一性原理",interpret:"抛开类比回到本质。",action:"问你今天烦恼『最原始的那个点是什么』。"},{quote:"杜威：做中学",interpret:"不知道怎么选？先迈一步。",action:"故意在犯错中学习（用左手切水果）。"},{quote:"布伯：我-你关系",interpret:"把别人当工具就会孤独。",action:"跟一个熟人进行3秒钟眼神接触。"},{quote:"伽达默尔：视域融合",interpret:"你理解不了别人因为你们的背景不同。",action:"问长辈一个他的童年故事。"},{quote:"汉娜·阿伦特：平庸之恶",interpret:"不动脑子跟着做就是恶。",action:"今天对一句流行观点说『不一定』。"},{quote:"福柯：规训与惩罚",interpret:"你以为的自由其实是别人设计好的。",action:"关掉推荐算法主动搜一个冷门词。"},{quote:"德里达：解构",interpret:"拆掉你脑子里『应该』的墙。",action:"把『我应该』改成『我可以』写三遍。"},{quote:"鲍德里亚：拟像",interpret:"你焦虑是因为看了太多滤镜生活。",action:"关掉朋友圈一天专心看一部老电影。"},{quote:"韩炳哲：倦怠社会",interpret:"你累是因为追求过量肯定。",action:"今天故意不晒任何事。"},{quote:"索伦·克尔凯郭尔：主观即真理",interpret:"你的感受就是你当下的真实。",action:"写下自己最真实的感受不修饰。"},{quote:"米德：符号互动论",interpret:"你觉得丢脸是因为你预设了别人看法。",action:"做一件小事观察对方反应可能根本没注意。"},{quote:"班杜拉：自我效能",interpret:"你觉得自己做不到就真的做不到。",action:"完成一件极简单的事（系好鞋带）说『我做到了』。"},{quote:"卡尼曼：峰终定律",interpret:"人对体验的记忆由高潮和结尾决定。",action:"给今天安排一个开心的结尾（吃颗糖）。"},{quote:"塞利格曼：习得性无助",interpret:"你觉得自己不行是之前失败的惯性。",action:"今天主动做一件你会成功的小事（煮鸡蛋）。"},{quote:"维克多·弗兰克尔：自由选择态度",interpret:"你无法选择遭遇但可以选择反应。",action:"对一件烦事故意换一种幽默反应。"},{quote:"契克森米哈赖：心流",interpret:"沉浸小事里会忘记时间。",action:"找一件比能力稍难的事做5分钟。"},{quote:"卡罗尔·德韦克：成长型思维",interpret:"你不是『不会』是『还不会』。",action:"今天说三次『我还不会，但可以学』。"}];
+function renderPhilosophy(){const c=document.getElementById('philosophyList');c.innerHTML=philosophy50.map((p,idx)=>`<div class="card-hover" data-phidx="${idx}"><div class="card-title-sm">📜 哲思${idx+1}:${p.quote.substring(0,28)}</div><div class="preview-text">点击解读+实操</div></div>`).join('');document.querySelectorAll('[data-phidx]').forEach(el=>{el.onclick=()=>{let i=el.getAttribute('data-phidx');let item=philosophy50[i];document.getElementById('modalBody').innerHTML=`<strong>${item.quote}</strong><br><br>📖 生活解读：${item.interpret}<br><br>🍬 小动作：${item.action}`;modal.style.display='flex';};});}
+// ======================= 烦恼杂货铺50条 =======================
+const qaList50=[{q:"总觉得自己不如同龄人成功",a:"📚 海德格尔：人被抛入世界，比较是沉沦。心理学·社会比较。🍬 把手机相册里最近三张满意照片拼图设壁纸。"},{q:"独处空虚不知道喜欢什么",a:"📚 帕斯卡：人是一根会思考的芦苇。心理学·同一性延缓。🍬 画九宫格，每格填一个愿意免费做5分钟的事。"},{q:"情绪起伏大常因小事崩溃",a:"📚 斯多葛：判断是痛苦的源头。心理学·高敏感。🍬 小玻璃瓶放粒米代表小崩溃，满十粒倒花盆。"},{q:"习惯性拖延最后一刻",a:"📚 克尔凯郭尔：焦虑是自由的眩晕。心理学·任务厌恶。🍬 最不想做的任务拆三步，每步配滑稽音效。"},{q:"太在意别人看法小心翼翼",a:"📚 萨特：他人即地狱。心理学·评价恐惧。🍬 本周故意做无伤大雅但会被注意的事（戴朵花）。"},{q:"总回忆过去尴尬瞬间",a:"📚 尼采：记忆是活着的负担。心理学·反刍。🍬 给尴尬画面里的自己P一个搞笑帽子。"},{q:"觉得自己没特长半吊子",a:"📚 庄子：无用之用方为大用。心理学·多元智能。🍬 写下常被夸的三个小细节贴冰箱。"},{q:"不敢尝试新事物怕丢脸",a:"📚 加缪：荒诞中也要前行。心理学·自我妨碍。🍬 用陌生APP拍10秒跳舞视频私密仅自己可见。"},{q:"做事三分钟热度",a:"📚 赫拉克利特：万物皆流变。心理学·习惯环路。🍬 选小事坚持三天，第四天主动放弃体验掌控感。"},{q:"深夜自我批判一无是处",a:"📚 荣格：阴影整合。心理学·夜间血清素降。🍬 把自我批判写成歌词用搞笑说唱念一遍。"},{q:"吵架后冷战不知怎么和好",a:"📚 列维纳斯：他者的面容呼唤回应。心理学·回避冲突。🍬 用便利贴画笑脸贴对方手机背面。"},{q:"感觉伴侣越来越不在意自己",a:"📚 马丁布伯：我-汝关系褪色。心理学·关系倦怠。🍬 今晚用同款不同色的牙刷。"},{q:"不敢进入亲密关系怕受伤",a:"📚 萨特：自由选择伴随恐惧。心理学·依恋回避。🍬 养多肉每天对它说一句话。"},{q:"热恋期后失去激情像室友",a:"📚 巴迪欧：爱是重新发明生活。心理学·平淡期。🍬 互换一天家务角色。"},{q:"总怀疑伴侣背叛查手机",a:"📚 笛卡尔：我疑故我惧。心理学·不安全感投射。🍬 设『信任模式』壁纸连续7天不查。"},{q:"父母催婚严重内心撕裂",a:"📚 孔子：三十而立不是唯一标准。心理学·家庭压力。🍬 给父母发60秒语音只说今天吃了啥。"},{q:"分手后走不出来反复回忆",a:"📚 叔本华：意志的牢笼。心理学·失恋戒断。🍬 把前任相关物品放鞋盒封胶带写『2026年再开』。"},{q:"觉得婚姻磨灭自我想逃离",a:"📚 密尔：个性与习俗冲突。心理学·角色过载。🍬 每周日下午锁门独处2小时做恋爱前小事。"},{q:"喜欢的人只把我当朋友",a:"📚 柏拉图：爱欲阶梯。心理学·单恋偏差。🍬 写不寄出的情书折纸船冲走。"},{q:"异地恋安全感缺失频查岗",a:"📚 海德格尔：共在不一定同地。心理学·分离焦虑。🍬 每天发一张『今日云彩』照片不附加文字。"},{q:"不敢拒绝别人怕得罪",a:"📚 康德：人是目的不是工具。心理学·讨好型。🍬 点外卖备注『放两份餐具』放公共区。"},{q:"朋友借钱不还不好意思催",a:"📚 亚里士多德：正义是德性。心理学·冲突回避。🍬 发仅ta可见朋友圈『急需凑齐四种颜色瓶盖』。"},{q:"被同事背后议论心里堵",a:"📚 斯多葛：控制可控。心理学·社会痛苦。🍬 笔记本画对话框写那些话再画垃圾桶。"},{q:"社恐聚会手脚不知哪放",a:"📚 梅洛-庞蒂：身体是知觉主体。心理学·社交焦虑。🍬 手里拿带包装糖果，紧张就捏包装纸。"},{q:"总被当情绪垃圾桶很累",a:"📚 列维纳斯：无限责任不现实。心理学·共情疲劳。🍬 对方倾诉时计时3分钟闹钟响就说『接杯水』。"},{q:"同学群攀比严重焦虑",a:"📚 卢梭：不平等的起源。心理学·上行比较。🍬 退群前先置顶取消免打扰一周。"},{q:"好心帮忙被嫌弃委屈",a:"📚 尼采：善行未必被理解。心理学·期望落差。🍬 下次帮忙前先问『需要我怎样做』。"},{q:"约朋友总被放鸽子怀疑自己",a:"📚 加缪：荒谬中的他人行为。心理学·归因偏差。🍬 改约更具体的事『陪我去买瓶醋』。"},{q:"长辈说话难听不好顶嘴",a:"📚 孔子：以直报怨。心理学·代际沟通。🍬 心里把ta的话翻译成外国口音。"},{q:"网友面基后不联系自我否定",a:"📚 萨特：他人看法不是本质。心理学·社交期待。🍬 寄匿名明信片给自己地址写错一位。"},{q:"每天不想上班周一恐惧症",a:"📚 马克思：异化劳动。心理学·职业倦怠。🍬 周二请半天假去逛菜市场。"},{q:"领导总画大饼看不到收益",a:"📚 黑格尔：主人-奴隶辩证法。心理学·不公平感知。🍬 把饼画出来贴工位内侧写『饼的背面』。"},{q:"同事抢功心里憋屈",a:"📚 罗尔斯：正义感。心理学·相对剥夺。🍬 周报里增加『协助项』一栏用事实陈列。"},{q:"35岁危机怕被裁员",a:"📚 海德格尔：向死而生催生行动。心理学·成就焦虑。🍬 周末学一个『失业也能做的小手艺』。"},{q:"工资月光存不下钱",a:"📚 伊壁鸠鲁：快乐不依赖财富。心理学·享乐适应。🍬 今天只花现金感受纸币减少。"},{q:"不敢跟老板提加薪怕拒绝",a:"📚 克尔凯郭尔：跳跃的风险。心理学·自我价值怀疑。🍬 先对售卖机说『我要免费可乐』练被拒复原力。"},{q:"工作重复枯燥找不到价值",a:"📚 加缪：西西弗的快乐来自过程。心理学·工作重塑。🍬 给每个报表加一行装饰色。"},{q:"因工作错过孩子成长愧疚",a:"📚 萨特：选择总要牺牲。心理学·工作家庭冲突。🍬 办公桌放孩子画的小纸条。"},{q:"和直属领导性格不合压抑",a:"📚 斯多葛：适应外在。心理学·冲突管理。🍬 记录领导一个不讨厌的习惯学他做一次。"},{q:"辞职不敢下决心怕找不到更好的",a:"📚 庄子：安时而处顺。心理学·损失厌恶。🍬 做纸签『走』『留』闭眼抽体会第一反应。"},{q:"不知道这辈子活着为了什么",a:"📚 加缪：意义是活出来的。心理学·意义感缺失。🍬 下周每天固定时间给植物说早安。"},{q:"大城市留不下老家回不去",a:"📚 齐克果：焦虑是可能性的眩晕。心理学·归属感断裂。🍬 手机地图标记三个『秘密基地』。"},{q:"兴趣变工作后不再热爱",a:"📚 本雅明：灵韵消逝。心理学·过度理由效应。🍬 每天上班前做一件无关赚钱的原爱好。"},{q:"选专业跟风现在后悔",a:"📚 萨特：过去不能定义你。心理学·反事实思维。🍬 周末旁听一门感兴趣的公选课。"},{q:"看别人精彩生活自己平庸",a:"📚 塞涅卡：比较是贫穷的源头。心理学·社交媒体抑郁。🍬 关掉朋友圈红点给自己发『今日无大事』。"},{q:"不敢要孩子怕养不好",a:"📚 列维纳斯：对他者责任无穷。心理学·养育焦虑。🍬 借朋友宠物带半天体验具体细节。"},{q:"中年想换赛道怕失败",a:"📚 尼采：成为超人需要冒险。心理学·中年危机。🍬 用小号挂『梦想咨询』服务定价一块钱。"},{q:"读书时理想破灭现在躺平",a:"📚 罗曼·罗兰：认清真相依然热爱。心理学·习得性无助。🍬 捡一片叶子夹书里当书签。"},{q:"总想改变世界但无力",a:"📚 甘地：成为你想要的改变。心理学·大目标压垮。🍬 今天对电梯陌生人微笑一次。"},{q:"临终焦虑想到死亡害怕",a:"📚 伊壁鸠鲁：死亡与我们无关。心理学·死亡恐惧。🍬 写幽默版『葬礼发言』比如『他打呼噜很响』。"}];
+function renderQA(){const c=document.getElementById('qaList');c.innerHTML=qaList50.map((item,idx)=>`<div class="qa-item" data-qidx="${idx}"><div class="qa-question">❓ ${item.q} <span>▼</span></div><div class="qa-answer">${item.a}</div></div>`).join('');document.querySelectorAll('.qa-item').forEach(item=>{let qDiv=item.querySelector('.qa-question'),aDiv=item.querySelector('.qa-answer');qDiv.onclick=()=>{aDiv.classList.toggle('show');let sp=qDiv.querySelector('span');if(sp)sp.innerText=aDiv.classList.contains('show')?'▲':'▼';};});if(document.querySelector('.qa-answer'))document.querySelector('.qa-answer').classList.add('show');}
+// ======================= 树洞AI =======================
+const problemSolutions = [
+    {keywords:["失眠","睡不好","睡不着","早醒"], answer:"🌙 本质：大脑把床和焦虑联系在一起了。哲学·海德格尔‘向死而生’提醒白天消耗不足。🍬 建议：躺下20分钟睡不着就起床，去另一个房间做无聊的事（叠袜子），等困了再回床。固定起床时间。"},
+    {keywords:["自卑","觉得自己很差","不够好","没自信"], answer:"🍂 本质：内心住着一个严厉的裁判。哲学·萨特说你为自己定义。🍬 建议：每天睡前写下『今天我做得还不错的三件小事』，贴镜子上。"},
+    {keywords:["焦虑","担心","紧张","心慌"], answer:"🌀 本质：大脑在模拟未来的灾难。哲学·克尔凯郭尔说焦虑是自由的重负。🍬 建议：把焦虑写纸船上放水盆里飘，每天给自己10分钟专门焦虑时间。"},
+    {keywords:["拖延","不想动","懒","拖"], answer:"⏰ 本质：害怕开始。哲学·塞涅卡：我们受苦多在想象中。🍬 建议：只做2分钟——把书翻开、穿上跑鞋。2分钟后不想做就停下。"},
+    {keywords:["空虚","没意义","无聊","活着为什么"], answer:"🍃 本质：意义是走出来的。哲学·加缪说意义是活出来的。🍬 建议：连续一周每天给一盆植物说早安，或者给外卖员写『辛苦了』。"},
+    {keywords:["社恐","怕人","社交害怕","不敢说话"], answer:"💔 本质：预设了别人会负面评价你。哲学·列维纳斯说与他者相遇是冒险也是礼物。🍬 建议：今天主动问陌生人『请问几点了』，答完就跑。"},
+    {keywords:["完美主义","怕出错","不敢开始"], answer:"🎨 本质：100分标准导致0分行动。哲学·罗尔斯说对自己公平一点。🍬 建议：今天故意做一件60分的事——叠被子歪一点，说『合格品』。"}];
+function getAIResponse(msg) {
+    let lowerMsg = msg.toLowerCase();
+    for(let item of problemSolutions) {
+        for(let kw of item.keywords) {
+            if(lowerMsg.includes(kw)) return item.answer;
+        }
+    }
+    return "🧸 你的感受我听到了。哲学·斯多葛说痛苦来自对故事的解读。🍬 试试：把此刻烦恼画成滑稽表情包设成聊天背景。";
+}
+const chatBoxDiv=document.getElementById('chatBox'),chatInp=document.getElementById('chatInput'),sendBtn=document.getElementById('sendChat');
+function addMsg(txt,isUser){let d=document.createElement('div');d.className=isUser?'user-msg':'ai-msg';d.innerText=txt;chatBoxDiv.appendChild(d);chatBoxDiv.scrollTop=chatBoxDiv.scrollHeight;}
+function sendChatMsg(){let v=chatInp.value.trim();if(!v)return;addMsg(v,true);chatInp.value='';let think=document.createElement('div');think.className='ai-msg';think.innerText='🍬 舌甘儿翻阅哲学心理书...';chatBoxDiv.appendChild(think);setTimeout(()=>{think.remove();addMsg(getAIResponse(v),false);},300);}
+sendBtn.onclick=sendChatMsg;chatInp.addEventListener('keypress',e=>{if(e.key==='Enter')sendChatMsg();});
+document.querySelectorAll('.example-item').forEach(el=>el.addEventListener('click',()=>{chatInp.value=el.innerText;sendChatMsg();}));
+const modal=document.getElementById('modal');document.querySelector('.close-modal').onclick=()=>modal.style.display='none';window.onclick=(e)=>{if(e.target===modal)modal.style.display='none';};
+renderPractices();renderPhilosophy();renderQA();
+const pages={home:'homePage',methods:'methodsPage',philosophy:'philosophyPage',insight:'insightPage',chat:'chatPage'};
+document.querySelectorAll('.nav-btn').forEach(btn=>{btn.onclick=()=>{let pg=btn.getAttribute('data-page');Object.keys(pages).forEach(k=>document.getElementById(pages[k]).classList.remove('active-page'));document.getElementById(pages[pg]).classList.add('active-page');document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');};});
+</script>
+</body>
+</html>
